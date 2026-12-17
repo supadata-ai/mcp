@@ -260,7 +260,7 @@ const toolRegistry = {
           },
           noLinks: {
             type: 'boolean',
-            description: 'true leaves out the list of links found on the page.',
+            description: 'When true, strips Markdown links from the returned content (default: false); does not affect the urls list.',
           },
           lang: {
             type: 'string',

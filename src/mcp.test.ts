@@ -98,6 +98,14 @@ describe('mcp tool registry', () => {
     expect(parsed.searchParams.has('lang')).toBe(false);
   });
 
+  test('supadata_scrape documents noLinks as stripping Markdown links from content', () => {
+    const scrapeTool = listTools().find((t) => t.name === 'supadata_scrape');
+    const schema = scrapeTool?.inputSchema as {
+      properties: { noLinks: { description: string } };
+    };
+    expect(schema.properties.noLinks.description).toMatch(/strips Markdown links/i);
+  });
+
   test.each([
     ['supadata_check_transcript_status', '/v1/transcript/'],
     ['supadata_check_crawl_status', '/v1/web/crawl/'],

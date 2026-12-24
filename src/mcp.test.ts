@@ -41,6 +41,24 @@ describe('mcp tool registry', () => {
     );
   });
 
+  test('supadata_map returns the URL list as text a model can read', async () => {
+    const urls = ['https://example.com/', 'https://example.com/pricing'];
+    fetchMock.mockImplementation(async () => ({ ok: true, json: async () => ({ urls }) }));
+
+    const { server } = createMcpServer({ supadataApiKey: API_KEY });
+    const client = new Client({ name: 'test', version: '1.0.0' });
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+
+    const result: any = await client.callTool({
+      name: 'supadata_map',
+      arguments: { url: 'https://example.com' },
+    });
+
+    expect(result.content[0].text).not.toContain('[object Object]');
+    expect(JSON.parse(result.content[0].text)).toEqual({ urls });
+  });
+
   test('every tool has a title and read-only/destructive annotations', () => {
     for (const tool of listTools()) {
       expect(tool.title).toBeTruthy();
